@@ -15,18 +15,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # pour trouver le doss
 
 
 def _preparer_bases_en_ligne() -> None:
-    """Version en ligne : la base de l'ancien Pick5 est rangée compressée (pick5.db.gz), car GitHub refuse
-    les fichiers de plus de 100 Mo. On la décompresse au premier démarrage."""
+    """Version en ligne : les grosses bases (Quinté+, ancien Pick5) sont rangées compressées (.db.gz), car GitHub
+    refuse les fichiers de plus de 100 Mo. On les décompresse au premier démarrage. Un verrou évite que deux
+    visiteurs qui arrivent en même temps décompressent le même fichier ensemble."""
+    import fcntl
     import gzip
+    import os
     import shutil
     dossier = Path(__file__).resolve().parent / "donnees"
-    for gz in dossier.glob("*.db.gz"):
-        cible = gz.with_suffix("")
-        if not cible.exists():
-            tmp = cible.with_suffix(".db.tmp")
-            with gzip.open(gz, "rb") as src, open(tmp, "wb") as dst:
-                shutil.copyfileobj(src, dst, 1024 * 1024)
-            tmp.replace(cible)
+    if all(gz.with_suffix("").exists() for gz in dossier.glob("*.db.gz")):
+        return
+    with open(dossier / ".decompression.lock", "w") as verrou:
+        fcntl.flock(verrou, fcntl.LOCK_EX)
+        try:
+            for gz in dossier.glob("*.db.gz"):
+                cible = gz.with_suffix("")
+                if cible.exists():
+                    continue
+                tmp = dossier / f"{cible.name}.{os.getpid()}.tmp"
+                with gzip.open(gz, "rb") as src, open(tmp, "wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                os.replace(tmp, cible)
+        finally:
+            fcntl.flock(verrou, fcntl.LOCK_UN)
 
 
 _preparer_bases_en_ligne()

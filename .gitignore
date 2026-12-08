@@ -9,3 +9,5 @@ donnees/cache_pmu/
 *.npy
 .DS_Store
 donnees/quinte.db
+donnees/.decompression.lock
+donnees/*.tmp
