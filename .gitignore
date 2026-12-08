@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+donnees/pick5.db
+donnees/*.db.tmp
+donnees/*.log
+donnees/cache_pmu/
+*.npz
+*.npy
+.DS_Store
+donnees/quinte.db

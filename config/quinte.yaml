@@ -1,0 +1,168 @@
+# PMU Quinté+ : réglages de la rubrique « Quinté+ » (5e jeu de l'application).
+# Sources vérifiées le 04/12/2026 :
+#   - API publique du PMU (online.turfinfo.api.pmu.fr, non documentée) : mises de base lues dans « paris[] »
+#     de la course (miseBase en centimes), rapports définitifs (point de vente et Internet).
+# Ce fichier peut être modifié : l'application relit ces valeurs. Une valeur non confirmée est écrite « À_VÉRIFIER ».
+
+jeu:
+  nom: PMU Quinté+
+  couleur: "#0b7a5e"          # vert « pelouse » propre au Quinté+
+  couleur_claire: "#e8f6f1"
+  couleur_accent: "#f2a900"   # jaune casaque
+
+api:
+  base: "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/"
+  user_agent: "Mozilla/5.0"
+  pause_entre_requetes: 0.6     # secondes, au moins 0,5
+  essais: 4                     # nombre d'essais si le serveur ne répond pas
+  attente_initiale: 2.0         # secondes, doublée à chaque nouvel essai
+  delai_reponse: 30             # secondes
+  premiere_date_cherchee: "2013-01-01"   # l'import cherche la vraie première date à partir d'ici
+  pronostics_vides_avant_arret: 30       # en remontant le temps, on arrête de demander les pronostics après N jours vides
+
+# Mises de base (en euros), lues dans l'API (paris[].miseBase) le 04/12/2026. « pdv » = point de vente.
+# Une combinaison coûte une mise de base. Formule « Flexi » : on peut jouer 50 % ou 25 % de la mise de base.
+paris:
+  QUINTE_PLUS:     {nom: "Quinté+",        chevaux: 5, ordre: true,  pdv: 2.00, internet: 2.00, flexi: [50, 25]}
+  QUARTE_PLUS:     {nom: "Quarté+",        chevaux: 4, ordre: true,  pdv: 1.50, internet: 1.50, flexi: [50]}
+  TIERCE:          {nom: "Tiercé",         chevaux: 3, ordre: true,  pdv: 1.00, internet: 1.00, flexi: [50]}
+  DEUX_SUR_QUATRE: {nom: "2sur4",          chevaux: 2, ordre: false, pdv: 3.00, internet: 3.00, flexi: [50, 25]}
+  MULTI:           {nom: "Multi",          chevaux: 4, ordre: false, pdv: 3.00, internet: 3.00, flexi: [50, 25]}
+  SIMPLE_GAGNANT:  {nom: "Simple gagnant", chevaux: 1, ordre: false, pdv: 2.00, internet: 1.00, flexi: []}
+  SIMPLE_PLACE:    {nom: "Simple placé",   chevaux: 1, ordre: false, pdv: 2.00, internet: 1.00, flexi: []}
+  # Couplés et Trio (06/12/2026) : Couplé gagnant / placé vérifiés dans paris[] du Quinté+ (miseBase 200 pdv, 100
+  # Internet, Flexi 50 % au point de vente). Couplé ordre, Trio, Trio ordre : pas sur la course du Quinté+ ce jour-là,
+  # prix habituels À_VÉRIFIER. Quand la course donne sa liste de paris (paris[]), ce sont SES prix qui sont utilisés.
+  COUPLE_GAGNANT:  {nom: "Couplé gagnant", chevaux: 2, ordre: false, pdv: 2.00, internet: 1.00, flexi: [50]}
+  COUPLE_PLACE:    {nom: "Couplé placé",   chevaux: 2, ordre: false, pdv: 2.00, internet: 1.00, flexi: [50]}
+  COUPLE_ORDRE:    {nom: "Couplé ordre",   chevaux: 2, ordre: true,  pdv: 2.00, internet: 1.00, flexi: []}
+  TRIO:            {nom: "Trio",           chevaux: 3, ordre: false, pdv: 2.00, internet: 1.00, flexi: [50]}
+  TRIO_ORDRE:      {nom: "Trio ordre",     chevaux: 3, ordre: true,  pdv: 2.00, internet: 1.00, flexi: []}
+  # Super Pick5 (depuis le 05/11/2026, une course par jour vers 17-19 h) : vérifié dans paris[] (miseBase 200 pdv et
+  # Internet, Flexi 50/25 %, combiné possible). Payé seulement avec les 5 premiers : Ordre, Super Désordre (l'ordre
+  # exact à 2 chevaux inversés près) ou Désordre. Pick5 (ancien pari, jusqu'au 04/11/2026) : 1 €, désordre seulement.
+  SUPER_PICK5:     {nom: "Super Pick5",    chevaux: 5, ordre: true,  pdv: 2.00, internet: 2.00, flexi: [50, 25]}
+  PICK5:           {nom: "Pick5",          chevaux: 5, ordre: false, pdv: 1.00, internet: 1.00, flexi: [50, 25, 10]}
+
+# Multi : on choisit 4, 5, 6 ou 7 chevaux (« Multi en 4 » ... « en 7 ») ; un Multi en N coûte une mise de base et
+# rapporte le rapport « Multi en N » si les 4 premiers sont parmi les N chevaux. En combiné : C(n, N) Multi en N.
+multi_tailles: [4, 5, 6, 7]
+
+# Taux de retour aux joueurs (ordre de grandeur, pour le rappel honnête du guide).
+taux_retour_quinte: "62 à 64 %"     # À_VÉRIFIER précisément selon le PMU, varie avec la tirelire et les cagnottes
+
+mise_a_jour:
+  programme_le_matin: "08:00"      # heure à partir de laquelle on charge le programme du jour
+  cotes_toutes_les_minutes: 5      # suivi des cotes et des non-partants
+  cotes_fin_toutes_les_minutes: 1  # dans les 30 dernières minutes avant le départ
+  fin_minutes_avant_depart: 30
+  resultats_apres_minutes: 20      # on cherche l'arrivée et les rapports 20 min après le départ
+  agent_heures: ["08:30", "13:00", "21:00"]   # passages du LaunchAgent (même appli fermée)
+  agent_minutes_avant_depart: 15   # notification « c'est le moment de valider »
+
+moment_de_valider:
+  minutes_min: 10      # fenêtre conseillée : entre 20 et 10 minutes avant le départ
+  minutes_max: 20
+  marge_point_de_vente: 5   # minutes en plus pour le point de vente (file d'attente, saisie)
+
+etude:
+  outsider_cote_min: 20       # « outsider » = cote supérieure à 20/1
+  bandes_cotes: [0, 3, 5, 8, 12, 20, 40, 1000]
+  min_courses_groupe: 30      # en dessous, le groupe est signalé « peu de courses »
+
+modele:
+  entrainement_debut: "2016-01-01"
+  entrainement_fin: "2023-12-31"
+  test_debut: "2024-01-01"
+  regularisation: 1.0         # pénalité L2
+  iterations: 300
+  marge_sous_cote: 0.03       # « sous-coté » si notre probabilité de gagner dépasse celle du marché de 3 points
+  ratio_sous_cote: 1.25       # ... et d'au moins 25 %
+  forme_jours: 30             # forme récente du driver/jockey et de l'entraîneur
+
+retro:
+  champ_reduit_chevaux: 6     # « petit champ réduit » : combiné 6 chevaux = 6 combinaisons
+  hasard_tirages: 20          # tirages au hasard par course pour la stratégie « hasard »
+  graine: 2024
+
+generateur:
+  budget_min: 2
+  budget_max: 10
+  budget_defaut: 4
+  budget_plafond: 100
+
+# Noms affichés des autres paris de la course (rapports « Tous les paris »).
+noms_autres_paris:
+  TRIO: "Trio"
+  TRIO_ORDRE: "Trio ordre"
+  COUPLE_GAGNANT: "Couplé gagnant"
+  COUPLE_PLACE: "Couplé placé"
+  COUPLE_ORDRE: "Couplé ordre"
+  MINI_MULTI: "Mini Multi"
+  SUPER_QUATRE: "Super 4"
+  PICK5: "Pick 5"
+  SUPER_PICK5: "Super Pick 5"
+  EB5: "EB5"
+
+# Option Max du Quinté+ (sources : API PMU « infosOptionMax », pmu.fr, ANJ décision 2026-110).
+# Le joueur choisit un numéro de 1 à 30 ; pendant la course, des numéros sont tirés au sort :
+# 6 numéros x2 (5 depuis le 20/05/2026, 12 certaines semaines) et 1 numéro x10 (x20 certains jours).
+# Si le ticket Quinté+ gagne ET que son numéro est tiré, le gain est multiplié.
+option_max:
+  numeros: 30
+  prix_pour_2_euros: 1.00          # l'option coûte 1 € de plus par mise de base de 2 € (miseBase 300 = 3 € en tout)
+  s_applique_a: ["ordre", "désordre", "bonus"]   # À_VÉRIFIER dans le règlement PMU (tous les rangs ?)
+  tirelire_multipliee: false       # À_VÉRIFIER : la part « tirelire » est-elle multipliée ?
+
+# Mise à jour « en direct » quand on utilise l'application (chaque ouverture de page, chaque clic).
+direct:
+  intervalle_min_secondes: 45      # pas plus d'une mise à jour PMU toutes les 45 secondes
+  attente_max_secondes: 4          # on attend au plus 4 s : sinon on affiche les dernières données et ça continue derrière
+  delai_reponse: 8                 # secondes avant d'abandonner une requête PMU (en direct)
+  essais: 2
+  prochain_toutes_les_minutes: 30  # programme de la prochaine course (date, cagnotte...)
+  grosse_cagnotte_euros: 100000    # au-dessus : bandeau « jour spécial »
+
+# Suivi « à blanc » (sans argent) du Simple gagnant : on note le choix 10-15 minutes avant le départ.
+suivi_blanc:
+  minutes_min: 10
+  minutes_max: 15
+  minutes_tard: 5                  # si on a raté la fenêtre, on note quand même jusqu'à 5 min avant (« tard »)
+
+# « Méthode audacieuse » (2e méthode, à côté de la méthode actuelle) : chercher des combinaisons crédibles selon
+# notre modèle mais peu jouées par le public, donc qui paient plus quand elles sortent.
+# Score d'une combinaison de 5 chevaux = log(chances selon notre modèle) − alpha × log(chances selon la cote).
+# Réglages choisis UNIQUEMENT sur 2016-2023 (le meilleur rendu une fois retirés les 3 plus gros jours, pour ne pas
+# se fier à un coup de chance), puis figés : le rétro-test 2024 → aujourd'hui ne les a pas influencés.
+audacieuse:
+  alpha: 0.75                 # 0 = on joue le plus probable (comme la méthode actuelle) ; 1 = très risqué
+  chevaux_candidats: 10       # les 5 chevaux sont pris parmi les 10 mieux classés par notre modèle
+  solides_parmi: 2            # au moins un des 2 premiers de notre modèle dans le ticket
+  simple_cote_min: 6          # Simple gagnant « sous-joué » : cote entre 6/1 et 30/1 (choisi à l'avance, non réglé)
+  simple_cote_max: 30
+
+# « Méthode rupture » (05/12/2026) : ne part pas des pronostics. Les chevaux sont pris par RANG DE COTE (cote vue
+# ~15 min avant le départ) : 1 favori, puis le « milieu » délaissé par le public (rangs 4 à 7), puis un plus long
+# (rang 9). Pour un combiné 7, on ajoute le rang 8. Choisi sur 2014-2021, validé sur 2022-2023, testé une seule fois
+# sur 2024-2026 (essais_pmu/rupture2/). L'ordre écrit = du mieux coté au moins bien coté (le seul ordre qui a tenu).
+rupture:
+  ordre_rangs: [1, 4, 5, 6, 7, 9, 8, 10, 11, 2, 3]   # rangs de cote, dans l'ordre du ticket
+  jours: ouvertes             # jouer de préférence les courses « ouvertes » (favori > 5/1 ou handicap au galop)
+  lambda_chances: 0.85        # aplatissement des cotes pour estimer les chances (appris sur 2014-2021)
+  simple_rang: 4              # Simple gagnant de la méthode : le cheval du rang 4 (premier du « milieu »)
+
+# Formules (unitaire, combiné, champ réduit) — vérifié dans l'API PMU le 05/12/2026 (paris[] du Quinté+ du jour) :
+#   miseBase 200 = 2 € par combinaison (point de vente et Internet), combine: true, valeursFlexiAutorisees [50, 25]
+#   (Flexi 50 % = 1 € la combinaison, Flexi 25 % = 0,50 €), infosOptionMax.miseBase 300 = 3 € la combinaison avec Max.
+# Prix d'un ticket = nombre de combinaisons × 2 € × Flexi (+ 50 % si option Max). Gains : chaque combinaison est payée
+# séparément (désordre, bonus 4sur5, bonus 3) et tous les gains sont multipliés par la part Flexi.
+formules:
+  ticket_minimum: 2.00        # À_VÉRIFIER dans le règlement PMU : mise minimale d'un ticket (2 € selon France Galop)
+  ordre_en_combine: "ordre exact de notre classement"   # À_VÉRIFIER : règle PMU de l'ordre dans un combiné
+
+# Super Pick5 (rubrique à part, base donnees/superpick5.db). Les méthodes sont celles du Quinté+.
+superpick5:
+  debut: "2026-11-05"              # premier Super Pick5
+  pick5_historique_debut: "2013-01-01"   # ancien Pick5 : importé en arrière-plan pour le rétro-test
+  tickets_conseilles: [6, 7, 8]    # combinés proposés (Flexi 25 % par défaut)
+  non_partant: "À_VÉRIFIER"        # règle PMU d'un non-partant au Super Pick5 (rapports « NP » lus tels quels)

@@ -1,0 +1,65 @@
+# Règles du Keno FDJ (formule 56 numéros, depuis le 3 novembre 2025)
+# Sources vérifiées le 29/11/2026 :
+#   - Règlement Keno du 3/11/2025 (reglement-keno-2025.pdf) et du 30/03/2026
+#     (reglement-keno-mars-2026.pdf), sur https://www.fdj.fr/informations/reglements
+#   - Pages fdj.fr/jeux-de-tirage/keno (comment jouer, gains, historique)
+# Les règles de jeu et le tableau des lots sont identiques dans les deux règlements.
+# Ce fichier peut être modifié si la FDJ change ses règles : l'application relit ces valeurs.
+
+jeu:
+  nom: Keno FDJ
+  date_debut: "2025-11-03"        # premier tirage de la formule 56 numéros
+  numeros_total: 56               # numéros de 1 à 56
+  numeros_tires: 16               # 16 numéros tirés à chaque tirage
+  numeros_coches_min: 4
+  numeros_coches_max: 10
+  tirages_par_jour: 1
+  heure_tirage: "20:00"           # annoncé « à 20h » par la FDJ
+  heure_limite_jeu: "20:00"       # prise de jeu jusqu'à 20h
+  heure_resultats: "21:00"        # résultats publiés vers 21h
+  tirage_peut_manquer: true       # report ou suppression possible (règlement art. 7.4 et 9.4)
+
+mises:
+  possibles: [1, 2, 3, 5, 10]     # en euros, par grille ; les lots sont proportionnels à la mise
+  par_defaut: 1                   # mise habituelle de l'utilisateur
+
+multiplicateur:
+  valeurs: [2, 3, 5]
+  # Probabilités officielles (règlement art. 2.2) : 1 chance sur 1,49 / 3,70 / 16,67
+  probabilites: {2: 0.6711, 3: 0.2703, 5: 0.0600}
+  cout: egal_a_la_mise            # l'option coûte autant que la mise (1 € de plus pour une mise de 1 €)
+  par_defaut: true                # l'utilisateur joue avec l'option
+  # Règlement art. 8.2 : le multiplicateur s'applique à tous les lots du tableau,
+  # y compris les 2 € gagnés avec 0 bon numéro. Mettre false pour l'exclure.
+  applique_au_gain_zero: true
+
+# Lots en euros pour une mise de 1 €, selon le nombre de numéros cochés
+# puis le nombre de numéros trouvés (règlement art. 8.1). Absent = 0 €.
+gains:
+  10: {10: 200000, 9: 2000, 8: 150, 7: 15, 6: 5, 5: 2, 0: 2}
+  9:  {9: 30000, 8: 100, 7: 25, 6: 8, 5: 2, 4: 1, 0: 2}
+  8:  {8: 8000, 7: 100, 6: 30, 5: 5, 0: 2}
+  7:  {7: 3000, 6: 90, 5: 5, 4: 2}
+  6:  {6: 900, 5: 30, 4: 3}
+  5:  {5: 80, 4: 10, 3: 2}
+  4:  {4: 70, 3: 3}
+
+gain_a_vie:
+  # 10 numéros trouvés sur 10 cochés : choix entre le gain cash ci-dessus
+  # et une rente annuelle à vie, pour une mise de 1 €.
+  rente_annuelle_pour_1_euro: 10000
+
+plafonds:
+  combinaisons_identiques_par_tirage: 35      # combinaisons à 8, 9 ou 10 numéros
+  gains_totaux_par_tirage: 75000000           # au-delà, les gains sont réduits
+  rente_impossible_au_dela_de: 20000000
+
+historique:
+  page: https://www.fdj.fr/jeux-de-tirage/keno/historique
+  # Fichier zip officiel « de novembre 2025 à novembre 2026 » (CSV séparé par des ;)
+  url_zip: https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66bft6
+
+budget:
+  # Plafonds fixés par l'utilisateur ; vide = pas de rappel.
+  max_par_jour:
+  max_par_mois:

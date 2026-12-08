@@ -1,0 +1,120 @@
+# Règles du Loto FDJ
+# Sources vérifiées le 02/12/2026 :
+#   - pages fdj.fr/jeux-de-tirage/loto (comment jouer, gains, historique)
+#   - fichiers historiques officiels FDJ (format CSV ;) : colonnes, rangs et nombres de gagnants
+# Ce fichier peut être modifié si la FDJ change ses règles : l'application relit ces valeurs.
+# Une valeur non confirmée est écrite « À_VÉRIFIER » : l'application l'affiche telle quelle et ne l'invente pas.
+
+jeu:
+  nom: Loto FDJ
+  format_actuel_depuis: "2008-10-06"   # 5 numéros sur 49 + 1 Numéro Chance sur 10
+  numeros_total: 49
+  numeros_tires: 5
+  chance_total: 10
+  heure_limite_jeu: "20:15"            # page FDJ « comment jouer »
+  heure_tirage: "20:20"                # tirage à 20h20 (lundi, mercredi, samedi)
+  heure_resultats: "20:45"             # résultats sur fdj.fr dès 20h45
+  jours_tirage: [0, 2, 5]              # 0 = lundi, 2 = mercredi, 5 = samedi
+
+prix_grille_simple: 2.20               # FDJ, vérifié
+option_2nd_tirage: 0.80                # FDJ, vérifié (grille à 3 €)
+option_numero7: [1.00, 2.00]           # FDJ, vérifié (numéro généré au hasard, gains non suivis ici)
+cagnotte_minimale: 2000000             # FDJ, vérifié (+1 M€ à chaque tirage sans gagnant)
+cagnotte_progression: 1000000
+cagnotte_plafond: À_VÉRIFIER
+grilles_par_bulletin: 6                # bulletin papier
+grilles_max_en_ligne: À_VÉRIFIER
+taux_retour:
+  - {debut: "2026-05-04", valeur: 54.35}   # page historique FDJ
+  - {debut: "2000-01-01", valeur: 54.85}   # avant le 4 mai 2026
+
+# Rangs du tirage principal. Chaque rang = (bons numéros, Chance trouvé : 1 ou 0, ou * = indifférent).
+# Vérifié le 02/12/2026 avec les nombres de gagnants des fichiers FDJ (rapport gagnants / probabilité ≈ 1).
+rangs:
+  - debut: "2008-10-06"
+    note: "6 rangs, du 06/10/2008 au 04/03/2017"
+    liste: ["5+1", "5+0", "4+*", "3+*", "2+*", "1+1|0+1"]
+  - debut: "2017-03-06"
+    note: "9 rangs, depuis le 06/03/2017"
+    liste: ["5+1", "5+0", "4+1", "4+0", "3+1", "3+0", "2+1", "2+0", "1+1|0+1"]
+
+# 2nd tirage (option à 0,80 €, depuis le 04/11/2019) : mêmes 5 numéros, sans Chance. 4 rangs.
+second_tirage:
+  debut: "2019-11-04"
+  rangs: [5, 4, 3, 2]                  # bons numéros
+
+# Montants indicatifs (quand le fichier FDJ n'a pas le gain : grille à venir, tirage saisi à la main).
+# Médianes observées dans les fichiers FDJ 2017-2025. Le rang 1 est une cagnotte variable.
+bareme_indicatif:
+  "5+1": 2000000
+  "5+0": 100000
+  "4+1": 1200
+  "4+0": 450
+  "3+1": 50
+  "3+0": 20
+  "2+1": 10
+  "2+0": 4.4
+  "1+1|0+1": 2.2
+bareme_second_tirage:
+  5: 100000
+  4: 500
+  3: 35
+  2: 3
+
+# Méthode de rareté du Loto (cahier des charges, section 4)
+rarete:
+  rejet_k: [6, 5]
+  mode: moyenne                        # 4 éléments et moins : moyenne (défaut depuis le 02/12/2026),
+                                       # fenetres (règle d'origine du cahier, fenêtres A, B, C) ou indifferent
+  compter_seconds: true                # 2nd tirages (depuis le 04/11/2019) comptés comme des tirages de plus
+  niveaux_moyenne: [4, 3, 2, 1, 0]     # mode moyenne : nombre de tirages à 4, 3, 2, 1, 0 éléments communs
+                                       # dans la zone de 80 % des vrais tirages d'avant le tirage visé
+  k4:
+    une_occurrence: {regle: fenetre, fenetre: C}
+    deux_occurrences: {regle: fenetres, fenetres: [A, B]}
+    trois_ou_plus: {regle: rejet}
+  fenetres:                            # durées calendaires remontées depuis la date du tirage visé T
+    A: {de: [4, 0], a: [3, 6]}         # [années, mois] : de T - 4 ans à T - 3 ans 6 mois
+    B: {de: [15, 0], a: [11, 0]}
+    C: {de: [15, 0], a: [13, 0]}
+  tolerance_jours: 0                   # 0, 15 ou 30
+  tolerances_proposees: [0, 15, 30]
+inclure_tirages_speciaux: false        # Super Loto, Grand Loto : exclus de la méthode par défaut
+
+# Filtres optionnels sur 3 éléments communs (repères recalculés par l'application)
+trois_elements:
+  bande_ecarts_types: 1                # moyenne ± 1 écart-type
+  anciennete_mois: 6
+
+etude:
+  grilles_hasard: 20000
+  graine: 12345
+  grilles_reperes: 100000
+
+generateur:
+  nb_grilles: 6
+  candidates: 200000
+  max_communs_entre_grilles: 2         # éléments communs (numéros + Chance)
+  classement: les_deux                 # triplets, paires ou les_deux
+
+historique:
+  page: https://www.fdj.fr/jeux-de-tirage/loto/historique
+  base_url: https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66
+  # Fichiers zip officiels (CSV séparés par des ;). Le dernier est mis à jour par la FDJ après chaque tirage.
+  fichiers:
+    - {code: afm6, type: normal, periode: "octobre 2008 à mars 2017"}
+    - {code: afn6, type: normal, periode: "mars 2017 à février 2019"}
+    - {code: afo6, type: normal, periode: "février 2019 à novembre 2019"}
+    - {code: afp6, type: normal, periode: "novembre 2019 à aujourd'hui"}
+    - {code: afl6, type: ancien, periode: "mai 1976 à octobre 2008 (ancien format 6/49)"}
+    - {code: afk6, type: super, periode: "Super Loto, juillet 2019 à aujourd'hui"}
+    - {code: afj6, type: super, periode: "Super Loto, octobre 2017 à septembre 2018"}
+    - {code: afi6, type: super, periode: "Super Loto, février 2009 à janvier 2017"}
+    - {code: afh6, type: super, periode: "Super Loto, mai 1996 à juin 2008"}
+    - {code: afg6, type: grand, periode: "Grand Loto, décembre 2019 à décembre 2025"}
+    - {code: aff6, type: grand, periode: "Grand Loto, décembre 2017 à décembre 2018"}
+  dernier: afp6
+  dernier_super: afk6
+
+correlation:
+  tolerance: 1                         # égaux et ±1 (définition de l'utilisateur) ; 0 ou 2 au choix

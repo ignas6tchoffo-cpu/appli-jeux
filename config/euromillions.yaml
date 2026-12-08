@@ -1,0 +1,129 @@
+# Règles d'EuroMillions FDJ
+# Sources vérifiées le 01/12/2026 :
+#   - Fichiers historiques officiels FDJ (6 fichiers zip, 13/02/2004 au 27/11/2026)
+#   - Pages fdj.fr/jeux-de-tirage/euromillions-my-million (comment jouer, gains, historique)
+#   - Tableau des multiples et tableaux de gains EuroMillions et Étoile+ (PDF FDJ, lu le 01/12/2026)
+# Ce fichier peut être modifié si la FDJ change ses règles : l'application relit ces valeurs.
+
+jeu:
+  nom: EuroMillions FDJ
+  date_debut: "2004-02-13"        # premier tirage
+  numeros_total: 50               # numéros de 1 à 50
+  numeros_tires: 5                # 5 numéros tirés
+  etoiles_tirees: 2               # 2 étoiles tirées à part
+  heure_limite_jeu: "20:15"       # prise de jeu jusqu'à 20h15 (heure de métropole), page FDJ
+  heure_tirage: "21:00"           # tirage vers 21h (Paris)
+  heure_resultats: "22:30"        # après cette heure, les résultats du soir doivent être en ligne
+
+# Calendrier : jours de tirage par période (0 = lundi ... 4 = vendredi), jours fériés compris
+calendrier:
+  - debut: "2004-02-13"
+    jours: [4]                    # vendredi seulement
+  - debut: "2011-05-10"
+    jours: [1, 4]                 # mardi et vendredi
+
+# Nombre d'étoiles par période (confirmé par l'historique FDJ)
+etoiles:
+  - debut: "2004-02-13"
+    total: 9
+  - debut: "2011-05-10"
+    total: 11
+  - debut: "2016-09-27"
+    total: 12
+
+mise: 2.5                         # euros par grille simple (code My Million compris)
+etoile_plus: 1.0                  # option Étoile+ : 1 € de plus par grille simple (France et Monaco)
+
+grilles_multiples:
+  # Tableau des multiples FDJ : nombre d'étoiles possibles selon le nombre de numéros cochés.
+  # Prix = nombre de grilles simples contenues × mise.
+  possibles:
+    5: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    6: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    7: [2, 3, 4, 5, 6]
+    8: [2, 3, 4]
+    9: [2, 3]
+    10: [2]
+
+# Rangs de gains par période. Chaque rang est défini par (bons numéros, bonnes étoiles).
+# L'application calcule toujours le gain à partir de ce couple, jamais à partir du numéro du rang,
+# car la numérotation a changé.
+rangs:
+  - debut: "2004-02-13"
+    note: "12 rangs (pas de rang 2 numéros + 0 étoile)"
+    liste: ["5+2", "5+1", "5+0", "4+2", "4+1", "4+0", "3+2", "2+2", "3+1", "3+0", "1+2", "2+1"]
+  - debut: "2011-05-10"
+    note: "13 rangs (ajout de 2 numéros + 0 étoile)"
+    liste: ["5+2", "5+1", "5+0", "4+2", "4+1", "4+0", "3+2", "2+2", "3+1", "3+0", "1+2", "2+1", "2+0"]
+  - debut: "2016-09-27"
+    note: "13 rangs, ordre actuel (règlement FDJ)"
+    liste: ["5+2", "5+1", "5+0", "4+2", "4+1", "3+2", "4+0", "2+2", "3+1", "3+0", "1+2", "2+1", "2+0"]
+
+# Rangs Étoile+ (tableau FDJ) : (bons numéros, bonnes étoiles) → rang. Gains cumulables avec ceux
+# d'EuroMillions, sauf pour le jackpot (5+2 ne donne rien à Étoile+). Colonnes Étoile+ dans les fichiers
+# FDJ depuis le 27/09/2016.
+etoile_plus_rangs:
+  debut: "2016-09-27"
+  liste: ["5+1", "4+2", "4+1", "3+2", "2+2", "3+1", "1+2", "0+2", "2+1", "0+1"]
+
+# Montants indicatifs quand le fichier FDJ n'a pas le gain (tirage saisi à la main, rang sans gagnant,
+# grille à venir). Moyennes observées dans les fichiers FDJ ; le jackpot est variable (minimum 17 M€).
+bareme_indicatif:
+  "5+2": 17000000
+  "5+1": 300000
+  "5+0": 30000
+  "4+2": 1500
+  "4+1": 140
+  "3+2": 70
+  "4+0": 50
+  "2+2": 15
+  "3+1": 12
+  "3+0": 10
+  "1+2": 8
+  "2+1": 6
+  "2+0": 4
+
+jackpot:
+  minimum: 17000000
+  plafond:                        # à confirmer dans le règlement en vigueur : ne pas afficher
+taux_retour:                      # non trouvé dans le règlement en vigueur : ne pas afficher, ne pas inventer
+
+# Méthode de rareté historique (cahier des charges, section 6). Seuils en jours réels :
+# l'historique EuroMillions est lui-même la référence (pas de calcul proportionnel).
+rarete:
+  t4: 365                         # « Ma méthode du 1er décembre 2026 »
+  t5: 730
+  novembre:                       # « Ma méthode de novembre 2026 »
+    t4: 3652                      # 10 ans
+    t5: 6574                      # 18 ans
+
+etude:
+  grilles_hasard: 20000
+  graine: 12345
+
+generateur:
+  nb_grilles: 5
+  candidates: 200000
+  max_communs_entre_grilles: 2
+
+historique:
+  page: https://www.fdj.fr/jeux-de-tirage/euromillions-my-million/historique
+  base_url: https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66
+  # Les 6 fichiers zip officiels (CSV séparés par des ;). Le dernier est mis à jour par la FDJ après chaque tirage.
+  fichiers:
+    - {code: afa8, periode: "février 2004 à mai 2011"}
+    - {code: afa9, periode: "mai 2011 à février 2014"}
+    - {code: afb6, periode: "février 2014 à septembre 2016"}
+    - {code: afc6, periode: "septembre 2016 à février 2019"}
+    - {code: afd6, periode: "mars 2019 à février 2020"}
+    - {code: afe6, periode: "février 2020 à aujourd'hui"}
+  dernier: afe6
+
+# Filtre « corrélation avec les tirages précédents »
+correlation:
+  tolerance: 1                    # 1 = numéro identique ou ±1 (choix de l utilisateur) ; 0 ou 2 au choix
+  heure_resultats: "22:30"
+
+# Suivi de « la plus petite étoile du tirage précédent » (demandé le 01/12/2026)
+suivi_petite_etoile:
+  debut: "2026-12-01"

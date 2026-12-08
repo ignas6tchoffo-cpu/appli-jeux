@@ -1,0 +1,115 @@
+# Règles d'EuroDreams FDJ
+# Sources vérifiées le 30/11/2026 :
+#   - Règlement EuroDreams (media.fdj.fr/static/contrib/files/pdf/reglement_eurodreams.pdf,
+#     version applicable depuis le 30/10/2023, encore en ligne en novembre 2026)
+#   - Pages fdj.fr/jeux-de-tirage/eurodreams (comment jouer, gains, historique)
+#   - Article FDJ « Super Tirage EuroDreams » (nouveau tableau de lots depuis le 2/10/2025)
+#   - Fichier historique officiel FDJ (eurodreams_202311.csv)
+# Ce fichier peut être modifié si la FDJ change ses règles : l'application relit ces valeurs.
+
+jeu:
+  nom: EuroDreams FDJ
+  date_debut: "2023-11-06"        # premier tirage
+  numeros_total: 40               # numéros de 1 à 40
+  numeros_tires: 6                # 6 numéros tirés
+  dreams_total: 5                 # N°Dream de 1 à 5, tiré à part
+  jours_tirage: [0, 3]            # 0 = lundi, 3 = jeudi (jours fériés compris)
+  heure_limite_jeu: "20:15"       # prise de jeu jusqu'à 20h15 (heure de métropole)
+  heure_tirage: "21:00"           # tirage vers 21h
+  heure_resultats: "22:00"        # résultats en ligne vers 22h
+
+mise: 2.5                         # euros par grille simple et par tirage
+
+grilles_multiples:
+  # Règlement art. 5.1 : nombre de N°Dream possibles selon le nombre de numéros cochés.
+  # Prix = nombre de grilles simples contenues × mise.
+  possibles:
+    6: [1, 2, 3, 4, 5]
+    7: [1, 2, 3, 4, 5]
+    8: [1, 2, 3, 4, 5]
+    9: [1, 2, 3]
+    10: [1]
+
+# Rangs de gains (règlement art. 8.1). dream : true = N°Dream trouvé obligatoire,
+# false = N°Dream non trouvé obligatoire, null = indifférent.
+rangs:
+  1: {numeros: 6, dream: true,  libelle: "6 numéros + N°Dream"}
+  2: {numeros: 6, dream: false, libelle: "6 numéros"}
+  3: {numeros: 5, dream: null,  libelle: "5 numéros"}
+  4: {numeros: 4, dream: null,  libelle: "4 numéros"}
+  5: {numeros: 3, dream: null,  libelle: "3 numéros"}
+  6: {numeros: 2, dream: null,  libelle: "2 numéros"}
+
+# Barème par période. Les gains réellement versés à chaque tirage viennent du fichier FDJ
+# et passent avant ces valeurs ; le barème sert quand le fichier n'a pas le montant
+# (tirage saisi à la main, rang sans gagnant ce jour-là, grille à venir).
+baremes:
+  - debut: "2023-11-06"
+    note: "Règlement de lancement (2023)"
+    rente_rang1: {mensualite: 20000, annees: 30, limite_gagnants: 3, enveloppe: 21600000}
+    rente_rang2: {mensualite: 2000, annees: 5, limite_gagnants: 12, enveloppe: 1440000}
+    fixe: {6: 2.5}
+    # Rangs 3 à 5 : montants variables (répartition des mises). Valeurs indicatives
+    # = moyennes observées dans le fichier FDJ du 06/11/2023 au 29/09/2025.
+    estimation: {3: 107, 4: 41, 5: 5.3}
+    part_mises_gagnants: 0.52     # règlement 2023, art. 8.2.1
+  - debut: "2025-10-02"
+    note: "Nouveau tableau de lots (rang 3 revalorisé à environ 500 €) et Super Tirages"
+    rente_rang1: {mensualite: 20000, annees: 30, limite_gagnants: 3, enveloppe: 21600000}
+    rente_rang2: {mensualite: 2000, annees: 5, limite_gagnants: 12, enveloppe: 1440000}
+    fixe: {6: 2.5}
+    # Moyennes observées du 02/10/2025 au 26/11/2026
+    estimation: {3: 496, 4: 34, 5: 4.9}
+    part_mises_gagnants:          # nouveau règlement non trouvé : à confirmer, ne pas afficher
+
+probabilites_rangs:               # règlement art. 8.1.2 : 1 chance sur...
+  1: 19191900
+  2: 4797975
+  3: 18815.6
+  4: 456.1
+  5: 32.1
+  6: 5.5
+  total: 4.66
+
+# Méthode de rareté historique (cahier des charges, section 5)
+rarete:
+  annees_4: 10                    # seuil EuroMillions pour 4 éléments communs
+  annees_5: 18                    # seuil EuroMillions pour 5 éléments communs
+  depart_euromillions: "2004-02-13"
+  mode_manuel: false              # true : T4 et T5 saisis en jours ci-dessous
+  t4_manuel: 490
+  t5_manuel: 882
+  # Réglages tirés de l'historique EuroDreams seul (écarts entre deux tirages ayant 4 ou 5 éléments
+  # communs, étude du 30/11/2026 sur 320 tirages) : jours T4 / T5
+  prereglages:
+    souple: [4, 52]               # plus courts écarts jamais observés
+    moyen: [68, 112]              # 90 % des écarts sont plus longs
+    strict: [140, 184]            # 75 % des écarts sont plus longs
+
+etude:
+  grilles_hasard: 20000           # taille de l'échantillon de comparaison
+
+generateur:
+  nb_grilles: 5
+  candidates: 200000
+  max_communs_entre_grilles: 2
+  dreams_differents: true
+
+historique:
+  page: https://www.fdj.fr/jeux-de-tirage/eurodreams/historique
+  # Fichier zip officiel « De novembre 2023 à novembre 2026 » (CSV séparé par des ;)
+  url_zip: https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66afa5
+
+# Filtre « corrélation avec les tirages précédents » : historiques Loto et EuroMillions (fichiers zip FDJ,
+# CSV séparés par des ;). On ne prend jamais un tirage du même jour que l'EuroDreams.
+correlation:
+  tolerance: 1                    # un numéro est corrélé s'il est égal à un numéro d'une source, ou à ±1
+  loto:
+    page: https://www.fdj.fr/jeux-de-tirage/loto/historique
+    url_zip: https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66afp6
+    jours_tirage: [0, 2, 5]       # lundi, mercredi, samedi
+  euromillions:
+    page: https://www.fdj.fr/jeux-de-tirage/euromillions-my-million/historique
+    url_zip: https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66afe6
+    jours_tirage: [1, 4]          # mardi, vendredi
+  heure_resultats: "22:30"        # après cette heure, le tirage du soir doit être en ligne
